@@ -44,8 +44,33 @@ Both servers also answer the JSON API, so `http://localhost:5173/api/` (dev) and
 `http://localhost:4173/api/` (production) show the docs — the app's header links to it as **API ↗** (new tab), and the docs page links back.
 
 `npm run dev` alone is enough for local use. For anything deployed, `npm start` (or any host that
-can run `server.mjs`) is the supported path; pure static hosting still *works*, but search falls
-back to a direct browser call that lcbo.com's CDN blocks, so you would be typing prices in by hand.
+can run `server.mjs`) is the supported path. On a host that only runs static files and functions —
+Vercel, for instance — the passthrough lives in `api/[...path].js` instead; see
+[Deploying](#deploying-to-vercel). Without one of those, search falls back to a direct browser call
+that lcbo.com's CDN blocks, and you would be typing prices in by hand.
+
+## Deploying to Vercel
+
+Vercel builds the Vite app and turns everything under `api/` into a serverless function, so the
+whole thing deploys with no configuration file:
+
+```bash
+npm i -g vercel
+vercel --prod
+```
+
+`api/[...path].js` is a single catch-all function that reuses the same dependency-free modules as
+`server.mjs`, so the routes are identical wherever it runs:
+
+| Route | What it serves |
+| --- | --- |
+| `POST /api/lcbo` | GraphQL passthrough to lcbo.com, plus CORS (`OPTIONS` → `204`) and a 10-minute body cache |
+| `GET /api/` | The browsable catalogue page from `api-page.mjs` |
+| `GET /api/v1/...` | The read-only JSON API from `lcbo-api.mjs` |
+
+Pushing to `main` redeploys if the project is connected to this repository. `api/[...path].js`
+requires the Node.js runtime (the default) — it needs `fetch`, so Node 20 is pinned in
+`package.json`.
 
 ## Why a tiny proxy
 
