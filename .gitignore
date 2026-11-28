@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+*.tsbuildinfo
+
+# screenshots / local verification artifacts
+.shots/
+.shot-debug.png
+*.png.tmp
+
+# scratch
+tmp/
+.tmp/
+.DS_Store
+
+# env & secrets
+.env
+.env.*
+!.env.example
