@@ -12,8 +12,12 @@
 //
 // It reuses the same two dependency-free modules that server.mjs and the Vite
 // dev plugin use, so behaviour is identical in dev, locally and on Vercel.
+//
+// Vercel's `api/` directory only routes single-segment dynamic files, so every
+// path below has its own thin re-export of this handler (see api/v1/*.js):
+// the routing lives in the file tree, the logic lives here.
 
-import { createLcboApi } from "../lcbo-api.mjs";
+import { createLcboApi } from "./lcbo-api.mjs";
 
 const GRAPHQL_ENDPOINT = "https://www.lcbo.com/graphql";
 // CloudFront 403s any user-agent containing "HeadlessChrome", so send our own.

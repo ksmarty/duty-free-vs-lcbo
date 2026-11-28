@@ -45,7 +45,7 @@ Both servers also answer the JSON API, so `http://localhost:5173/api/` (dev) and
 
 `npm run dev` alone is enough for local use. For anything deployed, `npm start` (or any host that
 can run `server.mjs`) is the supported path. On a host that only runs static files and functions —
-Vercel, for instance — the passthrough lives in `api/[...path].js` instead; see
+Vercel, for instance — the passthrough lives in a serverless function instead; see
 [Deploying](#deploying-to-vercel). Without one of those, search falls back to a direct browser call
 that lcbo.com's CDN blocks, and you would be typing prices in by hand.
 
@@ -59,8 +59,11 @@ npm i -g vercel
 vercel --prod
 ```
 
-`api/[...path].js` is a single catch-all function that reuses the same dependency-free modules as
-`server.mjs`, so the routes are identical wherever it runs:
+`vercel-handler.mjs` is the serverless entry point, and each route in `api/` is a two-line
+re-export of it (`api/lcbo.js`, `api/v1/search.js`, `api/v1/product/[sku].js`, …). Vercel only
+routes single-segment dynamic files, so the file tree spells the routes out while the logic stays
+in one place. It reuses the same dependency-free modules as `server.mjs`, so the routes are
+identical wherever it runs:
 
 | Route | What it serves |
 | --- | --- |
@@ -68,9 +71,8 @@ vercel --prod
 | `GET /api/` | The browsable catalogue page from `api-page.mjs` |
 | `GET /api/v1/...` | The read-only JSON API from `lcbo-api.mjs` |
 
-Pushing to `main` redeploys if the project is connected to this repository. `api/[...path].js`
-requires the Node.js runtime (the default) — it needs `fetch`, so Node 20 is pinned in
-`package.json`.
+Pushing to `main` redeploys if the project is connected to this repository. The function needs
+the Node.js runtime (the default) and `fetch`, so Node 20 is pinned in `package.json`.
 
 ## Why a tiny proxy
 
